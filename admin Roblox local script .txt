@@ -1,0 +1,1016 @@
+--// =========================
+--// Admin Panel Compact Pro
+--// PART 1 - Setup + UI
+--// Place in StarterPlayer > StarterPlayerScripts
+--// =========================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+pcall(function()
+	local old = PlayerGui:FindFirstChild("AdminPanelCompactPro")
+	if old then
+		old:Destroy()
+	end
+end)
+
+--========================
+-- SCREEN GUI
+--========================
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AdminPanelCompactPro"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = PlayerGui
+
+--========================
+-- BLUR
+--========================
+
+local Blur = Lighting:FindFirstChild("CompactBlur")
+
+if not Blur then
+	Blur = Instance.new("BlurEffect")
+	Blur.Name = "CompactBlur"
+	Blur.Size = 0
+	Blur.Parent = Lighting
+end
+
+--========================
+-- OPEN ICON
+--========================
+
+local OpenButton = Instance.new("ImageButton")
+OpenButton.Name = "OpenButton"
+OpenButton.Size = UDim2.new(0,55,0,55)
+OpenButton.Position = UDim2.new(0,15,0.4,0)
+
+OpenButton.BackgroundColor3 = Color3.fromRGB(25,25,25)
+OpenButton.AutoButtonColor = false
+OpenButton.Image = "rbxassetid://10734950309" -- Shield
+
+OpenButton.Parent = ScreenGui
+
+Instance.new("UICorner", OpenButton).CornerRadius = UDim.new(1,0)
+
+local IconStroke = Instance.new("UIStroke")
+IconStroke.Color = Color3.fromRGB(0,170,255)
+IconStroke.Thickness = 2
+IconStroke.Parent = OpenButton
+
+--========================
+-- MAIN FRAME
+--========================
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+
+Main.Size = UDim2.new(0,520,0,300)
+Main.Position = UDim2.new(0.5,-260,0.5,-150)
+
+Main.BackgroundColor3 = Color3.fromRGB(24,24,24)
+Main.BorderSizePixel = 0
+
+Main.Visible = false
+Main.ClipsDescendants = true
+
+Main.Parent = ScreenGui
+
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0,16)
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(0,170,255)
+MainStroke.Thickness = 1.5
+MainStroke.Parent = Main
+
+--========================
+-- HEADER
+--========================
+
+local Header = Instance.new("Frame")
+Header.Name = "Header"
+
+Header.Size = UDim2.new(1,0,0,45)
+
+Header.BackgroundTransparency = 1
+Header.Parent = Main
+
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+
+Title.Size = UDim2.new(0,250,1,0)
+Title.Position = UDim2.new(0,12,0,0)
+
+Title.BackgroundTransparency = 1
+
+Title.Text = "🛡 Admin Panel"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+Title.Parent = Header
+
+--========================
+-- MINIMIZE BUTTON
+--========================
+
+local Minimize = Instance.new("ImageButton")
+Minimize.Name = "Minimize"
+
+Minimize.Size = UDim2.new(0,32,0,32)
+Minimize.Position = UDim2.new(1,-78,0.5,-16)
+
+Minimize.BackgroundColor3 = Color3.fromRGB(40,40,40)
+Minimize.AutoButtonColor = false
+
+Minimize.Image = "rbxassetid://10734896206" -- Minus
+
+Minimize.Parent = Header
+
+Instance.new("UICorner", Minimize).CornerRadius = UDim.new(1,0)
+
+--========================
+-- CLOSE BUTTON
+--========================
+
+local Close = Instance.new("ImageButton")
+Close.Name = "Close"
+
+Close.Size = UDim2.new(0,32,0,32)
+Close.Position = UDim2.new(1,-38,0.5,-16)
+
+Close.BackgroundColor3 = Color3.fromRGB(200,60,60)
+Close.AutoButtonColor = false
+
+Close.Image = "rbxassetid://10747384394" -- X
+
+Close.Parent = Header
+
+Instance.new("UICorner", Close).CornerRadius = UDim.new(1,0)
+
+--========================
+-- SIDEBAR
+--========================
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Name = "Sidebar"
+
+Sidebar.Size = UDim2.new(0,120,1,-45)
+Sidebar.Position = UDim2.new(0,0,0,45)
+
+Sidebar.BackgroundTransparency = 1
+Sidebar.Parent = Main
+
+local SidebarLayout = Instance.new("UIListLayout")
+SidebarLayout.Padding = UDim.new(0,8)
+SidebarLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+SidebarLayout.Parent = Sidebar
+
+local function CreateTab(Text, IconId)
+
+	local Button = Instance.new("ImageButton")
+
+	Button.Size = UDim2.new(1,-12,0,40)
+
+	Button.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	Button.AutoButtonColor = false
+
+	Button.Parent = Sidebar
+
+	Instance.new("UICorner", Button).CornerRadius = UDim.new(0,12)
+
+	local Icon = Instance.new("ImageLabel")
+
+	Icon.Size = UDim2.new(0,20,0,20)
+	Icon.Position = UDim2.new(0,10,0.5,-10)
+
+	Icon.BackgroundTransparency = 1
+	Icon.Image = "rbxassetid://"..IconId
+
+	Icon.Parent = Button
+
+	local Label = Instance.new("TextLabel")
+
+	Label.Size = UDim2.new(1,-40,1,0)
+	Label.Position = UDim2.new(0,35,0,0)
+
+	Label.BackgroundTransparency = 1
+
+	Label.Text = Text
+	Label.Font = Enum.Font.GothamMedium
+	Label.TextSize = 15
+
+	Label.TextColor3 = Color3.new(1,1,1)
+	Label.TextXAlignment = Enum.TextXAlignment.Left
+
+	Label.Parent = Button
+
+	return Button
+end
+
+local HomeTab = CreateTab("Home","10734955465")
+local PlayersTab = CreateTab("Players","10734949856")
+local SettingsTab = CreateTab("Settings","10734951847")
+
+--========================
+-- CONTENT
+--========================
+
+local Content = Instance.new("Frame")
+Content.Name = "Content"
+
+Content.Size = UDim2.new(1,-130,1,-55)
+Content.Position = UDim2.new(0,125,0,50)
+
+Content.BackgroundTransparency = 1
+Content.Parent = Main
+
+print("Admin Panel Compact Pro - Part 1 Loaded")
+--// =========================
+--// PART 2 - Pages + Players
+--// Dán dưới Part 1
+--// =========================
+
+--========================
+-- PAGES
+--========================
+
+local HomePage = Instance.new("Frame")
+HomePage.Name = "HomePage"
+HomePage.Size = UDim2.new(1,0,1,0)
+HomePage.BackgroundTransparency = 1
+HomePage.Parent = Content
+
+local PlayersPage = Instance.new("Frame")
+PlayersPage.Name = "PlayersPage"
+PlayersPage.Size = UDim2.new(1,0,1,0)
+PlayersPage.BackgroundTransparency = 1
+PlayersPage.Visible = false
+PlayersPage.Parent = Content
+
+local SettingsPage = Instance.new("Frame")
+SettingsPage.Name = "SettingsPage"
+SettingsPage.Size = UDim2.new(1,0,1,0)
+SettingsPage.BackgroundTransparency = 1
+SettingsPage.Visible = false
+SettingsPage.Parent = Content
+
+--========================
+-- HOME PAGE
+--========================
+
+local Welcome = Instance.new("TextLabel")
+Welcome.Size = UDim2.new(1,0,0,35)
+Welcome.BackgroundTransparency = 1
+Welcome.Position = UDim2.new(0,0,0,0)
+
+Welcome.Text = "Welcome, "..LocalPlayer.DisplayName
+Welcome.Font = Enum.Font.GothamBold
+Welcome.TextSize = 22
+
+Welcome.TextColor3 = Color3.new(1,1,1)
+Welcome.TextXAlignment = Enum.TextXAlignment.Left
+
+Welcome.Parent = HomePage
+
+local Description = Instance.new("TextLabel")
+Description.Size = UDim2.new(1,0,0,60)
+Description.Position = UDim2.new(0,0,0,40)
+
+Description.BackgroundTransparency = 1
+Description.TextWrapped = true
+
+Description.Text = "Compact Pro LocalScript Edition"
+Description.Font = Enum.Font.Gotham
+Description.TextSize = 14
+
+Description.TextColor3 = Color3.fromRGB(200,200,200)
+Description.TextXAlignment = Enum.TextXAlignment.Left
+
+Description.Parent = HomePage
+
+--========================
+-- SETTINGS PAGE
+--========================
+
+local SettingsTitle = Instance.new("TextLabel")
+SettingsTitle.Size = UDim2.new(1,0,0,35)
+SettingsTitle.BackgroundTransparency = 1
+
+SettingsTitle.Text = "Settings"
+SettingsTitle.Font = Enum.Font.GothamBold
+SettingsTitle.TextSize = 22
+
+SettingsTitle.TextColor3 = Color3.new(1,1,1)
+SettingsTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+SettingsTitle.Parent = SettingsPage
+
+--========================
+-- PLAYERS PAGE
+--========================
+
+local PlayerList = Instance.new("ScrollingFrame")
+PlayerList.Name = "PlayerList"
+
+PlayerList.Size = UDim2.new(0,165,1,0)
+
+PlayerList.BackgroundColor3 = Color3.fromRGB(32,32,32)
+PlayerList.BorderSizePixel = 0
+
+PlayerList.ScrollBarThickness = 4
+PlayerList.CanvasSize = UDim2.new()
+
+PlayerList.Parent = PlayersPage
+
+Instance.new("UICorner", PlayerList).CornerRadius = UDim.new(0,12)
+
+local ListLayout = Instance.new("UIListLayout")
+ListLayout.Padding = UDim.new(0,6)
+ListLayout.Parent = PlayerList
+
+--========================
+-- INFO PANEL
+--========================
+
+local InfoPanel = Instance.new("Frame")
+InfoPanel.Name = "InfoPanel"
+
+InfoPanel.Size = UDim2.new(1,-175,1,0)
+InfoPanel.Position = UDim2.new(0,175,0,0)
+
+InfoPanel.BackgroundColor3 = Color3.fromRGB(32,32,32)
+InfoPanel.BorderSizePixel = 0
+
+InfoPanel.Parent = PlayersPage
+
+Instance.new("UICorner", InfoPanel).CornerRadius = UDim.new(0,12)
+
+--========================
+-- AVATAR
+--========================
+
+local Avatar = Instance.new("ImageLabel")
+Avatar.Name = "Avatar"
+
+Avatar.Size = UDim2.new(0,70,0,70)
+Avatar.Position = UDim2.new(0,15,0,15)
+
+Avatar.BackgroundTransparency = 1
+Avatar.Parent = InfoPanel
+
+--========================
+-- PLAYER INFO
+--========================
+
+local Username = Instance.new("TextLabel")
+Username.Size = UDim2.new(1,-100,0,25)
+Username.Position = UDim2.new(0,95,0,15)
+
+Username.BackgroundTransparency = 1
+
+Username.Text = "Username: None"
+Username.Font = Enum.Font.GothamBold
+Username.TextSize = 15
+
+Username.TextColor3 = Color3.new(1,1,1)
+Username.TextXAlignment = Enum.TextXAlignment.Left
+
+Username.Parent = InfoPanel
+
+local DisplayName = Instance.new("TextLabel")
+DisplayName.Size = UDim2.new(1,-100,0,20)
+DisplayName.Position = UDim2.new(0,95,0,42)
+
+DisplayName.BackgroundTransparency = 1
+
+DisplayName.Text = "Display Name: None"
+DisplayName.Font = Enum.Font.Gotham
+DisplayName.TextSize = 13
+
+DisplayName.TextColor3 = Color3.fromRGB(220,220,220)
+DisplayName.TextXAlignment = Enum.TextXAlignment.Left
+
+DisplayName.Parent = InfoPanel
+
+local UserId = Instance.new("TextLabel")
+UserId.Size = UDim2.new(1,-100,0,20)
+UserId.Position = UDim2.new(0,95,0,64)
+
+UserId.BackgroundTransparency = 1
+
+UserId.Text = "UserId: None"
+UserId.Font = Enum.Font.Gotham
+UserId.TextSize = 13
+
+UserId.TextColor3 = Color3.fromRGB(220,220,220)
+UserId.TextXAlignment = Enum.TextXAlignment.Left
+
+UserId.Parent = InfoPanel
+
+--========================
+-- PLAYER SELECTION
+--========================
+
+local SelectedPlayer = nil
+
+local function SelectPlayer(plr)
+
+	SelectedPlayer = plr
+
+	Username.Text = "Username: "..plr.Name
+	DisplayName.Text = "Display Name: "..plr.DisplayName
+	UserId.Text = "UserId: "..plr.UserId
+
+	local Thumb = Players:GetUserThumbnailAsync(
+		plr.UserId,
+		Enum.ThumbnailType.HeadShot,
+		Enum.ThumbnailSize.Size150x150
+	)
+
+	Avatar.Image = Thumb
+end
+
+local function RefreshPlayers()
+
+	for _,v in ipairs(PlayerList:GetChildren()) do
+		if v:IsA("TextButton") then
+			v:Destroy()
+		end
+	end
+
+	for _,plr in ipairs(Players:GetPlayers()) do
+
+		local Button = Instance.new("TextButton")
+
+		Button.Size = UDim2.new(1,-8,0,35)
+
+		Button.BackgroundColor3 = Color3.fromRGB(42,42,42)
+
+		Button.Text = plr.DisplayName
+		Button.Font = Enum.Font.GothamMedium
+		Button.TextSize = 14
+
+		Button.TextColor3 = Color3.new(1,1,1)
+
+		Button.Parent = PlayerList
+
+		Instance.new("UICorner", Button).CornerRadius = UDim.new(0,10)
+
+		Button.MouseButton1Click:Connect(function()
+			SelectPlayer(plr)
+		end)
+	end
+
+	task.wait()
+
+	PlayerList.CanvasSize = UDim2.new(
+		0,
+		0,
+		0,
+		ListLayout.AbsoluteContentSize.Y + 10
+	)
+end
+
+RefreshPlayers()
+
+Players.PlayerAdded:Connect(RefreshPlayers)
+Players.PlayerRemoving:Connect(RefreshPlayers)
+
+--========================
+-- TAB SYSTEM
+--========================
+
+local function OpenPage(Page)
+
+	HomePage.Visible = false
+	PlayersPage.Visible = false
+	SettingsPage.Visible = false
+
+	Page.Visible = true
+end
+
+HomeTab.MouseButton1Click:Connect(function()
+	OpenPage(HomePage)
+end)
+
+PlayersTab.MouseButton1Click:Connect(function()
+	OpenPage(PlayersPage)
+end)
+
+SettingsTab.MouseButton1Click:Connect(function()
+	OpenPage(SettingsPage)
+end)
+
+print("Admin Panel Compact Pro - Part 2 Loaded")
+--// =========================
+--// PART 3 - Actions + Notifications
+--// Dán dưới Part 2
+--// =========================
+
+--========================
+-- NOTIFICATION
+--========================
+
+local function Notify(Message)
+
+	local Popup = Instance.new("TextLabel")
+	Popup.Size = UDim2.new(0,250,0,45)
+	Popup.Position = UDim2.new(1,260,1,-60)
+	Popup.AnchorPoint = Vector2.new(1,1)
+
+	Popup.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	Popup.BorderSizePixel = 0
+
+	Popup.Text = Message
+	Popup.Font = Enum.Font.GothamBold
+	Popup.TextSize = 14
+	Popup.TextColor3 = Color3.new(1,1,1)
+
+	Popup.Parent = ScreenGui
+
+	Instance.new("UICorner", Popup).CornerRadius = UDim.new(0,12)
+
+	TweenService:Create(
+		Popup,
+		TweenInfo.new(0.3),
+		{
+			Position = UDim2.new(1,-15,1,-60)
+		}
+	):Play()
+
+	task.delay(3,function()
+
+		TweenService:Create(
+			Popup,
+			TweenInfo.new(0.3),
+			{
+				Position = UDim2.new(1,260,1,-60)
+			}
+		):Play()
+
+		task.wait(0.35)
+
+		if Popup then
+			Popup:Destroy()
+		end
+	end)
+end
+
+--========================
+-- ACTION BAR (SCROLL HORIZONTAL)
+--========================
+
+local ButtonFrame = Instance.new("ScrollingFrame")
+ButtonFrame.Size = UDim2.new(1,-20,0,45)
+ButtonFrame.Position = UDim2.new(0,10,1,-55)
+
+ButtonFrame.BackgroundTransparency = 1
+ButtonFrame.BorderSizePixel = 0
+
+ButtonFrame.ScrollBarThickness = 4
+ButtonFrame.ScrollingDirection = Enum.ScrollingDirection.X
+
+ButtonFrame.CanvasSize = UDim2.new()
+ButtonFrame.Parent = InfoPanel
+
+local ActionLayout = Instance.new("UIListLayout")
+ActionLayout.FillDirection = Enum.FillDirection.Horizontal
+ActionLayout.Padding = UDim.new(0,8)
+ActionLayout.Parent = ButtonFrame
+
+ActionLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+
+	ButtonFrame.CanvasSize = UDim2.new(
+		0,
+		ActionLayout.AbsoluteContentSize.X + 10,
+		0,
+		0
+	)
+end)
+
+--========================
+-- CREATE ACTION BUTTON
+--========================
+
+local function CreateAction(Name)
+
+	local Btn = Instance.new("TextButton")
+
+	Btn.Size = UDim2.new(0,95,0,35)
+
+	Btn.BackgroundColor3 = Color3.fromRGB(45,45,45)
+	Btn.BorderSizePixel = 0
+
+	Btn.Text = Name
+	Btn.Font = Enum.Font.GothamBold
+	Btn.TextSize = 13
+	Btn.TextColor3 = Color3.new(1,1,1)
+
+	Btn.Parent = ButtonFrame
+
+	Instance.new("UICorner", Btn).CornerRadius = UDim.new(0,10)
+
+	return Btn
+end
+
+--========================
+-- ACTION BUTTONS
+--========================
+
+local SpectateBtn = CreateAction("👁 Spectate")
+local TpBtn = CreateAction("📍 TP")
+local HealBtn = CreateAction("❤️ Heal")
+local ResetBtn = CreateAction("🔄 Reset")
+local FreezeBtn = CreateAction("❄ Freeze")
+local UnfreezeBtn = CreateAction("▶ Unfreeze")
+
+--========================
+-- SPECTATE
+--========================
+
+SpectateBtn.MouseButton1Click:Connect(function()
+
+	if SelectedPlayer
+	and SelectedPlayer.Character
+	and SelectedPlayer.Character:FindFirstChild("Humanoid") then
+
+		workspace.CurrentCamera.CameraSubject =
+			SelectedPlayer.Character.Humanoid
+
+		Notify("Spectating "..SelectedPlayer.Name)
+	end
+end)
+
+--========================
+-- TELEPORT TO
+--========================
+
+TpBtn.MouseButton1Click:Connect(function()
+
+	if SelectedPlayer
+	and SelectedPlayer.Character
+	and SelectedPlayer.Character:FindFirstChild("HumanoidRootPart")
+	and LocalPlayer.Character
+	and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+
+		LocalPlayer.Character.HumanoidRootPart.CFrame =
+			SelectedPlayer.Character.HumanoidRootPart.CFrame
+			* CFrame.new(3,0,0)
+
+		Notify("Teleported to "..SelectedPlayer.Name)
+	end
+end)
+
+--========================
+-- HEAL
+--========================
+
+HealBtn.MouseButton1Click:Connect(function()
+
+	local Character = LocalPlayer.Character
+
+	if Character and Character:FindFirstChild("Humanoid") then
+
+		Character.Humanoid.Health =
+			Character.Humanoid.MaxHealth
+
+		Notify("Healed")
+	end
+end)
+
+--========================
+-- RESET
+--========================
+
+ResetBtn.MouseButton1Click:Connect(function()
+
+	local Character = LocalPlayer.Character
+
+	if Character and Character:FindFirstChild("Humanoid") then
+
+		Character.Humanoid.Health = 0
+
+		Notify("Reset")
+	end
+end)
+
+--========================
+-- FREEZE
+--========================
+
+FreezeBtn.MouseButton1Click:Connect(function()
+
+	local Character = LocalPlayer.Character
+
+	if Character and Character:FindFirstChild("HumanoidRootPart") then
+
+		Character.HumanoidRootPart.Anchored = true
+
+		Notify("Frozen")
+	end
+end)
+
+--========================
+-- UNFREEZE
+--========================
+
+UnfreezeBtn.MouseButton1Click:Connect(function()
+
+	local Character = LocalPlayer.Character
+
+	if Character and Character:FindFirstChild("HumanoidRootPart") then
+
+		Character.HumanoidRootPart.Anchored = false
+
+		Notify("Unfrozen")
+	end
+end)
+
+Notify("Compact Pro Part 3 Loaded")
+
+print("Admin Panel Compact Pro - Part 3 Loaded")
+--// =========================
+--// PART 4 - Drag + Effects
+--// Dán dưới Part 3
+--// =========================
+
+--========================
+-- DRAG MAIN (PC + MOBILE)
+--========================
+
+local Dragging = false
+local DragInput
+local DragStart
+local StartPos
+
+Header.InputBegan:Connect(function(Input)
+
+	if Input.UserInputType == Enum.UserInputType.MouseButton1
+	or Input.UserInputType == Enum.UserInputType.Touch then
+
+		Dragging = true
+		DragStart = Input.Position
+		StartPos = Main.Position
+
+		Input.Changed:Connect(function()
+			if Input.UserInputState == Enum.UserInputState.End then
+				Dragging = false
+			end
+		end)
+	end
+end)
+
+Header.InputChanged:Connect(function(Input)
+
+	if Input.UserInputType == Enum.UserInputType.MouseMovement
+	or Input.UserInputType == Enum.UserInputType.Touch then
+
+		DragInput = Input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(Input)
+
+	if Input == DragInput and Dragging then
+
+		local Delta = Input.Position - DragStart
+
+		Main.Position = UDim2.new(
+			StartPos.X.Scale,
+			StartPos.X.Offset + Delta.X,
+			StartPos.Y.Scale,
+			StartPos.Y.Offset + Delta.Y
+		)
+	end
+end)
+
+--========================
+-- DRAG OPEN ICON
+--========================
+
+local IconDragging = false
+local IconInput
+local IconStart
+local IconPos
+
+OpenButton.InputBegan:Connect(function(Input)
+
+	if Input.UserInputType == Enum.UserInputType.MouseButton1
+	or Input.UserInputType == Enum.UserInputType.Touch then
+
+		IconDragging = true
+		IconStart = Input.Position
+		IconPos = OpenButton.Position
+
+		Input.Changed:Connect(function()
+			if Input.UserInputState == Enum.UserInputState.End then
+				IconDragging = false
+			end
+		end)
+	end
+end)
+
+OpenButton.InputChanged:Connect(function(Input)
+
+	if Input.UserInputType == Enum.UserInputType.MouseMovement
+	or Input.UserInputType == Enum.UserInputType.Touch then
+
+		IconInput = Input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(Input)
+
+	if Input == IconInput and IconDragging then
+
+		local Delta = Input.Position - IconStart
+
+		OpenButton.Position = UDim2.new(
+			IconPos.X.Scale,
+			IconPos.X.Offset + Delta.X,
+			IconPos.Y.Scale,
+			IconPos.Y.Offset + Delta.Y
+		)
+	end
+end)
+
+--========================
+-- OPEN PANEL
+--========================
+
+OpenButton.MouseButton1Click:Connect(function()
+
+	Main.Visible = true
+	OpenButton.Visible = false
+
+	Main.Size = UDim2.new(0,0,0,0)
+
+	TweenService:Create(
+		Main,
+		TweenInfo.new(0.35, Enum.EasingStyle.Back),
+		{
+			Size = UDim2.new(0,520,0,300)
+		}
+	):Play()
+
+	TweenService:Create(
+		Blur,
+		TweenInfo.new(0.25),
+		{
+			Size = 18
+		}
+	):Play()
+
+	Notify("Admin Panel Opened")
+end)
+
+--========================
+-- MINIMIZE
+--========================
+
+Minimize.MouseButton1Click:Connect(function()
+
+	Main.Visible = false
+	OpenButton.Visible = true
+
+	TweenService:Create(
+		Blur,
+		TweenInfo.new(0.25),
+		{
+			Size = 0
+		}
+	):Play()
+end)
+
+--========================
+-- CLOSE
+--========================
+
+Close.MouseButton1Click:Connect(function()
+
+	Main.Visible = false
+	OpenButton.Visible = true
+
+	TweenService:Create(
+		Blur,
+		TweenInfo.new(0.25),
+		{
+			Size = 0
+		}
+	):Play()
+
+	if LocalPlayer.Character
+	and LocalPlayer.Character:FindFirstChild("Humanoid") then
+
+		workspace.CurrentCamera.CameraSubject =
+			LocalPlayer.Character.Humanoid
+	end
+
+	Notify("Admin Panel Closed")
+end)
+
+--========================
+-- HOVER EFFECT (PC)
+--========================
+
+local function AddHover(Button)
+
+	if UserInputService.TouchEnabled then
+		return
+	end
+
+	local Original = Button.BackgroundColor3
+
+	Button.MouseEnter:Connect(function()
+
+		TweenService:Create(
+			Button,
+			TweenInfo.new(0.15),
+			{
+				BackgroundColor3 = Color3.fromRGB(55,55,55)
+			}
+		):Play()
+	end)
+
+	Button.MouseLeave:Connect(function()
+
+		TweenService:Create(
+			Button,
+			TweenInfo.new(0.15),
+			{
+				BackgroundColor3 = Original
+			}
+		):Play()
+	end)
+end
+
+AddHover(HomeTab)
+AddHover(PlayersTab)
+AddHover(SettingsTab)
+
+AddHover(Minimize)
+AddHover(Close)
+
+AddHover(SpectateBtn)
+AddHover(TpBtn)
+AddHover(HealBtn)
+AddHover(ResetBtn)
+AddHover(FreezeBtn)
+AddHover(UnfreezeBtn)
+
+--========================
+-- SETTINGS
+--========================
+
+local BlurEnabled = true
+
+local BlurToggle = Instance.new("TextButton")
+BlurToggle.Size = UDim2.new(0,180,0,40)
+BlurToggle.Position = UDim2.new(0,0,0,50)
+
+BlurToggle.BackgroundColor3 = Color3.fromRGB(40,40,40)
+BlurToggle.Text = "Blur: ON"
+
+BlurToggle.Font = Enum.Font.GothamBold
+BlurToggle.TextSize = 14
+BlurToggle.TextColor3 = Color3.new(1,1,1)
+
+BlurToggle.Parent = SettingsPage
+
+Instance.new("UICorner", BlurToggle).CornerRadius = UDim.new(0,10)
+
+BlurToggle.MouseButton1Click:Connect(function()
+
+	BlurEnabled = not BlurEnabled
+
+	if BlurEnabled then
+
+		BlurToggle.Text = "Blur: ON"
+
+		if Main.Visible then
+			Blur.Size = 18
+		end
+	else
+
+		BlurToggle.Text = "Blur: OFF"
+		Blur.Size = 0
+	end
+end)
+
+--========================
+-- FINAL SETUP
+--========================
+
+Notify("Admin Panel Compact Pro Ready!")
+
+print("Admin Panel Compact Pro Loaded Successfully")
